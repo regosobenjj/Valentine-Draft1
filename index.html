@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Date 2026</title>
+    <style>
+        :root { --primary: #ff4d6d; --bg: #fff0f3; }
+        body { margin: 0; font-family: 'Courier New', Courier, monospace; background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; transition: 0.3s; }
+        .container { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 450px; }
+        .step { display: none; }
+        .active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .options-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        button { padding: 12px; border: none; border-radius: 8px; background: var(--primary); color: white; cursor: pointer; font-weight: bold; font-family: sans-serif; }
+        .btn-no { background: #adb5bd; }
+        
+        /* Receipt Styling */
+        .receipt { background: #fdfdfd; border: 1px dashed #ccc; padding: 20px; text-align: left; color: #333; position: relative; }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #333; padding-bottom: 10px; margin-bottom: 10px; }
+        .receipt-row { display: flex; justify-content: space-between; margin: 5px 0; }
+        .outfit-img { width: 100%; height: 150px; object-fit: cover; border-radius: 5px; margin-top: 10px; border: 1px solid #ddd; }
+        
+        /* Angry Mode */
+        .angry-mode { background: black !important; color: red !important; animation: shake 0.1s infinite; }
+        @keyframes shake { 0% { transform: translate(2px, 2px); } 50% { transform: translate(-2px, -2px); } }
+    </style>
+</head>
+<body id="body">
+<audio id="noSFX" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+<audio id="angrySFX" src="https://www.soundjay.com/communication/sounds/alarm-clock-beep-1.mp3"></audio>
+
+    <div class="container" id="box">
+        <div id="step1" class="step active">
+            <h1>Can you be my Valentine? ❤️</h1>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="nextStep(2)">YES</button>
+                <button class="btn-no" onclick="handleNo()">NO</button>
+            </div>
+        </div>
+
+        <div id="step2" class="step">
+            <h2>Pick an Activity 🎡</h2>
+            <div class="options-list">
+                <button onclick="record('Activity', 'Gootopia', 3)">Gootopia</button>
+                <button onclick="record('Activity', 'Massage', 3)">Massage</button>
+                <button onclick="record('Activity', 'Fantasy World', 3)">Fantasy World</button>
+                <button onclick="record('Activity', 'Laser Tag', 3)">Laser Tag</button>
+                <button onclick="record('Activity', 'Archery', 3)">Archery</button>
+                <button onclick="record('Activity', 'Board Games', 3)">Board Games</button>
+            </div>
+        </div>
+
+        <div id="step3" class="step">
+            <h2>Where to eat? 🍽️</h2>
+            <div class="options-list">
+                <button onclick="record('Food', 'Steak', 4)">Steak</button>
+                <button onclick="record('Food', 'Samgyup', 4)">Samgyup</button>
+                <button onclick="record('Food', 'Manam', 4)">Manam</button>
+                <button onclick="record('Food', 'Nonos', 4)">Nonos</button>
+                <button onclick="record('Food', 'Contis', 4)">Contis</button>
+            </div>
+        </div>
+
+        <div id="step4" class="step">
+            <h2>Pick a Color 🎨</h2>
+            <div class="options-list">
+                <button style="background: blue;" onclick="record('Color', 'Blue', 5)">Blue</button>
+                <button style="background: red;" onclick="record('Color', 'Red', 5)">Red</button>
+            </div>
+        </div>
+
+        <div id="step5" class="step">
+            <h2>Where to next? ☕</h2>
+            <div class="options-list">
+                <button onclick="record('Drink', 'Starbucks', 'final')">Starbucks</button>
+                <button onclick="record('Drink', 'Coco', 'final')">Coco</button>
+            </div>
+        </div>
+
+        <div id="step-final" class="step">
+    <h2 style="font-family: sans-serif;">It's a Date! 🌹</h2>
+    <p id="final-details">See you on Feb 14, 2026!</p>
+    
+    <div class="receipt" id="receipt-to-save">
+        <div class="receipt-header">
+            <strong>VALENTINE'S RECEIPT</strong><br>
+            <span>ID: 02142026-VAL</span>
+        </div>
+        <div id="receipt-items"></div>
+        <div class="receipt-header" style="border-top: 1px dashed #333; margin-top: 10px;">
+            <strong>WEAR THIS:</strong>
+        </div>
+        <img class="outfit-img" src="pallete1.jfif" crossorigin="anonymous">
+    </div>
+
+    <button onclick="downloadReceipt()" style="margin-top: 20px; background: #28a745; width: 100%;">
+        Download Receipt 💾
+    </button>
+</div>
+
+    <script>
+        let choices = {};
+        let noClicks = 0;
+
+        function nextStep(n) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            if(n === 'final') {
+                renderReceipt();
+                document.getElementById('step-final').classList.add('active');
+            } else {
+                document.getElementById('step' + n).classList.add('active');
+            }
+        }
+
+        function record(key, value, next) {
+            choices[key] = value;
+            nextStep(next);
+        }
+
+        function renderReceipt() {
+            const container = document.getElementById('receipt-items');
+            container.innerHTML = "";
+            for (const [key, value] of Object.entries(choices)) {
+                container.innerHTML += `<div class="receipt-row"><span>${key}:</span><span>${value}</span></div>`;
+            }
+            // Update the confirmation text - you can change time/location here
+            document.getElementById('final-details').innerHTML = `See you on <strong>Feb 14, 2026</strong>, <br>12:00 PM at your Estancia!`;
+        }
+
+function handleNo() {
+    noClicks++;
+    const body = document.getElementById('body');
+    const box = document.getElementById('box');
+    const step1 = document.getElementById('step1');
+    const sfx = document.getElementById('noSFX');
+
+    if(sfx) {
+        sfx.currentTime = 0;
+        sfx.play();
+    }
+
+    if (noClicks === 1) {
+        alert("Wrong button. 🤨");
+        box.style.transform = "scale(0.9)";
+    } 
+    else if (noClicks === 2) {
+        step1.innerHTML = `
+            <h2>???</h2>
+            <img style="width:100%; border-radius:10px;" src="dog2.webp">
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                <button onclick="nextStep(2)">YES</button>
+                <button class="btn-no" onclick="handleNo()">NO</button>
+            </div>`;
+    } 
+    else if (noClicks === 3) {
+        step1.innerHTML = `
+            <img style="width:100%; border-radius:10px;" src="dog3.jfif">
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                <button onclick="nextStep(2)">YES</button>
+                <button class="btn-no" onclick="handleNo()">NO</button>
+            </div>`;
+    } 
+else {
+        // Final "Angry" Lockdown
+        body.classList.add('angry-mode');
+        box.innerHTML = `
+            <h1 style="color:red">⚠️ SYSTEM LOCKDOWN</h1>
+            <p>Saying NO is no longer an option.</p>
+            <button onclick="location.reload()">REBOOT AND SAY YES</button>`;
+    }
+}
+
+    </script>
+</body>
+</html>
